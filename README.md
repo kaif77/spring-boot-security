@@ -1,100 +1,61 @@
 # Spring Boot Security
 
-A demonstration project for implementing security features using Spring Boot. This repository showcases how to integrate Spring Security with a Java backend, including database authentication and web security configurations.
+![CI](https://github.com/kaif77/spring-boot-security/actions/workflows/ci.yml/badge.svg)
 
-## Key Features
+A small demo of stateless Spring Security with JWT issuing.
 
-- **Spring Boot 2.7.x** based project structure
-- **Spring Security** integration for authentication and authorization
-- **JPA** support for database operations
-- **MySQL** database connectivity (runtime)
-- **Lombok** for boilerplate code reduction
-- **Maven Wrapper** for easy project setup
-- Ready for further extension and real-world use
+> **Demo only.** `/auth/login` does not check the password, and incoming tokens are not yet verified,
+> so no token grants access to protected endpoints. Do not use it as is in production.
 
-## Requirements
+## Stack
 
-- Java 11 or later
-- Maven 3.6+
-- MySQL server
+- Java 17 or later
+- Spring Boot 3.0 (Web, Security, Data JPA, Thymeleaf)
+- [java-jwt](https://github.com/auth0/java-jwt) for signing tokens
+- H2 and Lombok
 
-## Getting Started
+## Run
 
-### 1. Clone the Repository
+Set a signing key of at least 32 characters, then start the app:
 
 ```bash
-git clone https://github.com/kaif77/spring-boot-security.git
-cd spring-boot-security
+export JWT_SECRET="$(openssl rand -base64 48)"
 ```
-
-### 2. Configure the Database
-
-Update your `application.properties` (typically placed in `src/main/resources/`) with your MySQL credentials and database information. For example:
-
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/your_db
-spring.datasource.username=your_username
-spring.datasource.password=your_password
-spring.jpa.hibernate.ddl-auto=update
-```
-
-### 3. Build the Project
-
-You can use the included Maven Wrapper for a consistent build experience:
-
-```bash
-./mvnw clean install
-```
-
-Or, if Maven is installed globally:
-
-```bash
-mvn clean install
-```
-
-### 4. Run the Application
 
 ```bash
 ./mvnw spring-boot:run
 ```
-or
+
+The app listens on http://localhost:8082.
+
+## Try it
+
 ```bash
-mvn spring-boot:run
+curl -X POST http://localhost:8082/auth/login -H 'Content-Type: application/json' -d '{"email":"user@example.com","password":"demo"}'
 ```
 
-The application will start on [http://localhost:8080](http://localhost:8080).
+The response is `{"accessToken":"..."}`. The token is signed with HMAC SHA-256, expires after one hour,
+and carries the user id (`sub`), email (`e`) and roles (`a`).
 
-## Testing
+## Endpoints
 
-JUnit 5 and Spring Boot Test are included for writing and running tests.
+| Path          | Access                 |
+|---------------|------------------------|
+| `/`           | Public (no handler)    |
+| `/auth/login` | Public                 |
+| Anything else | Authentication required |
+
+## Test
 
 ```bash
 ./mvnw test
 ```
 
-## Project Structure
+## Next steps
 
-- `src/main/java/com/kaif/SpringBootSecurity/` - Main application source code
-- `src/test/java/com/kaif/SpringBootSecurity/` - Test cases
-- `pom.xml` - Project dependencies and build configuration
-
-## Dependencies
-
-Key dependencies (see `pom.xml` for details):
-
-- `spring-boot-starter-web`
-- `spring-boot-starter-security`
-- `spring-boot-starter-data-jpa`
-- `mysql-connector-j`
-- `lombok`
-- Testing: `spring-boot-starter-test`, `spring-security-test`
-
-## Customization
-
-- Extend or replace the default security configuration to match your application's requirements.
-- Modify entity models and repositories as needed for your business logic.
-
+- Verify the password against stored users
+- Add a filter that validates incoming tokens
 
 ## Author
 
-- [kaif77](https://github.com/kaif77)
+[kaif77](https://github.com/kaif77)
