@@ -1,60 +1,136 @@
 # Spring Boot Security
 
-![CI](https://github.com/kaif77/spring-boot-security/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/kaif77/spring-boot-security/actions/workflows/ci.yml/badge.svg)](https://github.com/kaif77/spring-boot-security/actions/workflows/ci.yml)
 
-A small demo of stateless Spring Security with JWT issuing.
+A minimal Spring Boot application that demonstrates stateless security with Spring Security and JSON Web Tokens (JWT).
 
-> **Demo only.** `/auth/login` does not check the password, and incoming tokens are not yet verified,
-> so no token grants access to protected endpoints. Do not use it as is in production.
+> **Note:** This is a learning project, not production-ready. The login endpoint does not check the password,
+> and the application does not yet validate incoming tokens.
 
-## Stack
+## Table of Contents
 
-- Java 17 or later
-- Spring Boot 3.0 (Web, Security, Data JPA, Thymeleaf)
-- [java-jwt](https://github.com/auth0/java-jwt) for signing tokens
-- H2 and Lombok
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Configuration](#configuration)
+- [API](#api)
+- [Testing](#testing)
+- [Project Structure](#project-structure)
+- [Roadmap](#roadmap)
+- [Author](#author)
 
-## Run
+## Features
 
-Set a signing key of at least 32 characters, then start the app:
+- Stateless security configuration (no server-side sessions)
+- JWT issuing with HMAC SHA-256 and a one-hour expiry
+- Signing key supplied through an environment variable and checked at startup
+- Unit and integration tests
+
+## Tech Stack
+
+| Component       | Version / Library                  |
+|-----------------|------------------------------------|
+| Java            | 17 or later                        |
+| Spring Boot     | 3.0.13                             |
+| Security        | Spring Security                    |
+| Tokens          | [java-jwt](https://github.com/auth0/java-jwt) 4.2.2 |
+| Database        | H2 (in-memory)                     |
+| Build           | Maven (wrapper included)           |
+
+## Getting Started
+
+### Prerequisites
+
+- JDK 17 or later
+
+### Installation
+
+```bash
+git clone https://github.com/kaif77/spring-boot-security.git
+```
+
+```bash
+cd spring-boot-security
+```
+
+### Run
+
+Set a signing key:
 
 ```bash
 export JWT_SECRET="$(openssl rand -base64 48)"
 ```
 
+Start the application:
+
 ```bash
 ./mvnw spring-boot:run
 ```
 
-The app listens on http://localhost:8082.
+The application runs at `http://localhost:8082`.
 
-## Try it
+## Configuration
+
+| Setting       | Where                    | Description                                      |
+|---------------|--------------------------|--------------------------------------------------|
+| `JWT_SECRET`  | Environment variable     | Required. Token signing key, at least 32 characters |
+| `server.port` | `application.properties` | HTTP port, `8082` by default                     |
+
+## API
+
+### `POST /auth/login`
+
+Issues an access token. This endpoint is public.
 
 ```bash
 curl -X POST http://localhost:8082/auth/login -H 'Content-Type: application/json' -d '{"email":"user@example.com","password":"demo"}'
 ```
 
-The response is `{"accessToken":"..."}`. The token is signed with HMAC SHA-256, expires after one hour,
-and carries the user id (`sub`), email (`e`) and roles (`a`).
+Response:
 
-## Endpoints
+```json
+{
+  "accessToken": "<jwt>"
+}
+```
 
-| Path          | Access                 |
-|---------------|------------------------|
-| `/`           | Public (no handler)    |
-| `/auth/login` | Public                 |
-| Anything else | Authentication required |
+Token claims:
 
-## Test
+| Claim | Description     |
+|-------|-----------------|
+| `sub` | User ID         |
+| `e`   | Email           |
+| `a`   | Roles           |
+| `exp` | Expiration time |
+
+The user ID and role are currently fixed demo values (`1` and `DEV`).
+
+All other paths except `/` require authentication.
+
+## Testing
 
 ```bash
 ./mvnw test
 ```
 
-## Next steps
+## Project Structure
 
-- Verify the password against stored users
-- Add a filter that validates incoming tokens
+```
+src
+├── main
+│   ├── java/com/kaif/SpringBootSecurity
+│   │   ├── controller   # REST endpoints
+│   │   ├── model        # Request and response objects
+│   │   └── security     # Security configuration and JWT handling
+│   └── resources        # Application properties
+└── test                 # Unit and integration tests
+```
+
+## Roadmap
+
+- [ ] Verify credentials against stored users
+- [ ] Validate incoming tokens with a security filter
+- [ ] Add role-based access control
 
 ## Author
 
