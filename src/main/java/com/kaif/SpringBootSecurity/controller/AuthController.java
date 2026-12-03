@@ -20,7 +20,6 @@ public class AuthController {
     @PostMapping("/auth/login")
     public LoginResponse login(@RequestBody @Validated LoginRequest request){
         var token = jwtIssuer.issue(1L, request.getEmail(), List.of("DEV"));
-            return LoginResponse.builder().accessToken(token).build();
-        //
+        return LoginResponse.builder().accessToken(token).build();
     }
 }
